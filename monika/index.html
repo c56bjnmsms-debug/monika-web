@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="cs" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Finanční Poradenství | Fajne finance</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            brand: {
+              light: '#5ABCE8',
+              DEFAULT: '#3A9AC8', // OVB Modrá
+              dark: '#2A7AA0',
+              deep: '#1e5b7e', // Tmavší modrá pro lepší čitelnost textu
+            }
+          },
+          animation: {
+            'fade-in-up': 'fadeInUp 1s ease-out forwards',
+            'fade-in': 'fadeIn 1.5s ease-out forwards',
+          },
+          keyframes: {
+            fadeInUp: {
+              '0%': { opacity: '0', transform: 'translateY(20px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { color: #333; }
+    .glass-dark {
+      background: rgba(31, 41, 55, 0.95); /* Tmavší pozadí pro lepší čitelnost menu na mobilu */
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .initial-content, .overlay-content {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .overlay-content { opacity: 0; pointer-events: none; transform: translateY(10px); }
+    .initial-content { opacity: 1; transform: translateY(0); }
+    
+    /* Hover efekt pro desktop */
+    @media (hover: hover) {
+      .group:hover .overlay-content { opacity: 1; pointer-events: auto; transform: translateY(0); }
+      .group:hover .initial-content { opacity: 0; transform: translateY(-10px); }
+    }
+    
+    /* Active třída pro mobilní kliknutí (nebo desktop kliknutí) */
+    .group.is-active .overlay-content { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .group.is-active .initial-content { opacity: 0; transform: translateY(-10px); }
+    
+    /* Scrollbar styling pro karty */
+    .overlay-content::-webkit-scrollbar {
+      width: 4px;
+    }
+    .overlay-content::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1); 
+    }
+    .overlay-content::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.5); 
+      border-radius: 4px;
+    }
+
+    html { scroll-padding-top: 100px; }
+
+    /* --- NOVÉ STYLY PRO SEKCI APS --- */
+    .aps-section {
+        font-family: 'Inter', sans-serif;
+        padding: 60px 20px; /* Zmenšeno pro mobil */
+        background-color: #f8f9fa;
+        color: #333;
+        text-align: center;
+    }
+
+    @media (min-width: 768px) {
+        .aps-section { padding: 80px 20px; }
+    }
+
+    .aps-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Hlavička sekce */
+    .aps-subtitle {
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 2px;
+        color: #666;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .aps-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem; /* Menší na mobilu */
+        font-weight: 700;
+        margin: 0 0 20px 0;
+        color: #111;
+    }
+    
+    @media (min-width: 768px) {
+        .aps-title { font-size: 2.5rem; }
+    }
+
+    .aps-description {
+        font-size: 1rem;
+        color: #555;
+        max-width: 600px;
+        margin: 0 auto 40px auto;
+    }
+
+    /* Grid pro 3 karty */
+    .aps-grid {
+        display: grid;
+        /* Změna na 280px aby se vešlo na menší mobily bez horizontálního scrollování */
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+        gap: 30px;
+        text-align: center; /* Defaultně na střed pro mobil */
+    }
+
+    @media (min-width: 768px) {
+        .aps-grid { text-align: left; } /* Na desktopu doleva */
+    }
+
+    /* Karta */
+    .aps-card {
+        background: #fff;
+        padding: 30px; /* Menší padding na mobilu */
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        position: relative;
+        transition: transform 0.3s ease;
+        overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+        .aps-card { padding: 40px; }
+    }
+
+    .aps-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    /* Číslo v pozadí (01, 02, 03) */
+    .aps-bg-number {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        font-size: 6rem;
+        font-weight: 900;
+        color: #f0f0f0;
+        z-index: 0;
+        opacity: 0.5;
+        line-height: 1;
+    }
+
+    @media (min-width: 768px) {
+        .aps-bg-number {
+            top: -20px;
+            right: -20px;
+            font-size: 8rem;
+        }
+    }
+
+    /* Obsah karty */
+    .aps-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .aps-step-label {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #888;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .aps-big-letter {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #3A9AC8; /* OVB Modrá */
+        display: block;
+        margin-bottom: 10px;
+        line-height: 1;
+        font-family: 'Playfair Display', serif;
+    }
+
+    .aps-card-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: #222;
+    }
+
+    .aps-card-text {
+        font-size: 1rem;
+        line-height: 1.6;
+        color: #666;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full bg-gray-50 font-sans relative antialiased selection:bg-brand selection:text-white">
+
+  <header class="w-full py-4 px-4 md:px-12 glass-dark fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 md:gap-0">
+      
+      <div class="flex items-center gap-3">
+        <div class="bg-white/90 p-1 rounded">
+            <img src="OVB_Logo_3C.png" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" alt="OVB Logo" class="h-8 w-auto" />
+            <span class="hidden text-brand font-bold text-xl px-2">OVB</span>
+        </div>
+        <div class="bg-white/90 p-1 rounded">
+             <img src="ovblogo2.jpeg" onerror="this.style.display='none'" alt="OVB Logo 2" class="h-8 w-auto" />
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap justify-center space-x-4 md:space-x-8 text-sm md:text-base font-medium text-gray-200">
+        <a href="#omne" class="hover:text-white relative group transition">O nás<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-brand transition-all duration-300 group-hover:w-full"></span></a>
+        <a href="#system" class="hover:text-white relative group transition">Jak to probíhá<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-brand transition-all duration-300 group-hover:w-full"></span></a>
+        <a href="#team" class="hover:text-white relative group transition">Tým<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-brand transition-all duration-300 group-hover:w-full"></span></a>
+        <a href="#kontakt" class="hover:text-white relative group transition">Kontakt<span class="absolute -bottom-1 left-0 w-0 h-0.5 bg-brand transition-all duration-300 group-hover:w-full"></span></a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="relative w-full h-[85vh] md:h-screen overflow-hidden flex items-center justify-center">
+    <img src="fmm.jpg" onerror="this.style.display='none'" alt="Background" class="absolute inset-0 w-full h-full object-cover" />
+    <div class="absolute inset-0 bg-gradient-to-b from-gray-900/70 via-gray-900/50 to-gray-900/80"></div>
+    <div class="relative z-10 text-center px-6 max-w-4xl pt-16">
+      <span class="inline-block py-1 px-3 border border-white/30 rounded-full text-white/80 text-xs md:text-sm mb-6 tracking-widest uppercase opacity-0 animate-fade-in" style="animation-delay: 0.2s">Profesionální finanční služby</span>
+      <h2 class="text-4xl md:text-6xl lg:text-7xl font-serif font-bold text-white mb-6 leading-tight opacity-0 animate-fade-in-up" style="animation-delay: 0.4s">Nečekejte, až se věci stanou. <span class="text-brand-light">Naplánujte je.</span></h2>
+      <p class="text-lg md:text-xl text-gray-200 max-w-2xl mx-auto leading-relaxed opacity-0 animate-fade-in-up" style="animation-delay: 0.6s">Orientovat se ve financích znamená rozpoznat, co je pro vás příležitost a co hrozba – a najít cestu, která dává smysl právě vám.</p>
+      <div class="mt-10 opacity-0 animate-fade-in-up" style="animation-delay: 0.8s">
+        <a href="#team" class="inline-block bg-brand hover:bg-brand-dark text-white px-8 py-3 rounded-full font-semibold transition-all transform hover:scale-105 shadow-lg hover:shadow-brand/50">Domluvit schůzku</a>
+      </div>
+    </div>
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce text-white/50">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+    </div>
+  </section>
+
+  <section id="omne" class="py-20 md:py-32 px-6 bg-white">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col md:flex-row gap-12 items-center">
+        <div class="md:w-1/2 text-center md:text-left">
+          <h2 class="text-3xl md:text-5xl font-serif font-bold mb-8 text-gray-900 relative inline-block">O nás<span class="absolute bottom-1 left-0 w-1/2 h-3 bg-brand/20 -z-10"></span></h2>
+          <p class="text-lg text-gray-600 leading-relaxed text-center md:text-left mb-6">Většina lidí nedělá špatná finanční rozhodnutí úmyslně. Dělá je proto, že v tom zůstává sama.</p>
+          <p class="text-lg text-gray-600 leading-relaxed text-center md:text-left mb-6">Svět financí se mění rychle. Přehled v něm se nezískává sám od sebe. Pomáháme lidem pochopit, jak na tom dnes skutečně jsou. Dáváme věcem souvislosti. Hledáme řešení, která dávají smysl dlouhodobě. Pracujeme otevřeně a přímo. Jednoduše. Poctivě. Fajně. Bo času na zbytečné chyby nemá nikdo - potvrzeno klienty z celé republiky</p>
+          <p class="text-lg text-gray-600 leading-relaxed text-center md:text-left mb-6">Jsme profesionální finanční poradci s dlouholetou zkušeností na finančním trhu Každý klient je pro nás jedinečný a naší prioritou je nabídnout řešení, která skutečně dávají smysl</p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-10">
+            <div class="border-l-4 border-brand pl-4 flex flex-col justify-center items-center md:items-start">
+              <p class="font-bold text-lg md:text-xl text-gray-900">Od roku 2012</p>
+              <p class="text-sm text-gray-500 uppercase tracking-wide">kancelář v Brně</p>
+            </div>
+            
+            <div class="border-l-4 border-brand pl-4 flex flex-col justify-center items-center md:items-start">
+               <p class="font-bold text-lg md:text-xl text-gray-900">Od roku 2021</p>
+               <p class="text-sm text-gray-500 uppercase tracking-wide">kancelář ve Frýdku-Místku</p>
+            </div>
+          </div>
+
+        </div>
+        <div class="md:w-1/2 relative h-full min-h-[400px]">
+            <div class="absolute inset-0 bg-gray-200 rounded-2xl  transform transition-transform  overflow-hidden shadow-2xl flex items-center justify-center">
+                <img src="kancelar.jpeg" alt="Naše kancelář" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentNode.innerHTML='<div class=\'text-center p-8\'><p class=\'text-gray-500 italic\'>Foto kanceláře</p></div>'" />
+            </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="system" class="aps-section">
+    <div class="aps-container">
+        <div class="aps-header">
+            <div class="aps-subtitle">Metodika práce</div>
+            <h2 class="aps-title">Systém A-P-S</h2>
+            <p class="aps-description">Váš finanční život zjednodušujeme do tří srozumitelných kroků.</p>
+        </div>
+
+        <div class="aps-grid">
+            <div class="aps-card">
+                <div class="aps-bg-number">01</div>
+                <div class="aps-content">
+                    <span class="aps-step-label">Krok 01</span>
+                    <span class="aps-big-letter">A</span>
+                    <h3 class="aps-card-title">Analýza</h3>
+                    <p class="aps-card-text">
+                        Nejdříve musíme zjistit fakta. Podíváme se na vaše příjmy, výdaje a hlavně vaše cíle, abychom věděli, na čem stavíme a za čím jdeme.
+                    </p>
+                </div>
+            </div>
+
+            <div class="aps-card">
+                <div class="aps-bg-number">02</div>
+                <div class="aps-content">
+                    <span class="aps-step-label">Krok 02</span>
+                    <span class="aps-big-letter">P</span>
+                    <h3 class="aps-card-title">Poradenství</h3>
+                    <p class="aps-card-text">
+                        Vytvoříme strategii na míru. Ukážeme vám konkrétní kroky, jak nejefektivněji dosáhnout toho, co si přejete. Žádné zbytečné produkty.
+                    </p>
+                </div>
+            </div>
+
+            <div class="aps-card">
+                <div class="aps-bg-number">03</div>
+                <div class="aps-content">
+                    <span class="aps-step-label">Krok 03</span>
+                    <span class="aps-big-letter">S</span>
+                    <h3 class="aps-card-title">Servis</h3>
+                    <p class="aps-card-text">
+                        Pravidelně se budeme potkávát revidovat vaše portfolio a zároveň reagovat na změny trhu i vašeho života.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+  </section>
+  <section id="team" class="py-20 md:py-32 px-6 bg-white">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <h2 class="text-3xl md:text-5xl font-serif font-bold text-gray-900 mb-4">Náš tým</h2>
+        <p class="text-gray-500 max-w-2xl mx-auto">Jsme tým odborníků s licencí České národní banky. Spojujeme profesionalitu a důvěru, abychom pokryli všechny vaše finanční potřeby na té nejvyšší úrovni.</p>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-8">
+        
+        <div class='team-card relative group bg-gray-50 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 text-center overflow-hidden h-96 cursor-pointer w-full sm:w-[45%] lg:w-[30%] transform hover:-translate-y-2'>
+            <div class="initial-content absolute inset-0 flex flex-col items-center justify-center p-8 bg-gray-50">
+                 <img src="jitka.jpeg" alt="Jitka Vojkovská" class="w-24 h-24 rounded-full mx-auto mb-6 object-cover shadow-md border-2 border-white/50" />
+                 <h3 class='text-xl font-bold text-gray-900'>Ing. Jitka Vojkovská</h3>
+                 <p class='text-brand font-bold mt-1'>Obchodní vedoucí</p>
+                 <p class='text-brand font-medium text-sm'>Finanční poradce</p>
+                 <p class="text-xs text-gray-400 mt-6 font-medium tracking-wider uppercase">Klikni pro info o mně</p>
+            </div>
+            
+            <div class="overlay-content absolute inset-0 bg-brand-deep p-6 flex flex-col items-center justify-start pt-10 text-white overflow-y-auto">
+                <h3 class='text-xl font-serif font-bold mb-1 shrink-0'>Ing. Jitka Vojkovská</h3>
+                <div class="w-10 h-1 bg-white/50 mb-4 rounded-full shrink-0"></div>
+                
+                <p class="text-sm font-medium leading-relaxed mb-4 text-white/95 drop-shadow-sm">
+                  Jsem finanční poradkyně, která ke své profesi dospěla až po několikaleté klientské zkušenosti. Právě tam jsem si na vlastní kůži ověřila, jaký rozdíl dělá kvalitní a férové finanční poradenství – a jak silný nástroj mohou být peníze, když s nimi člověk pracuje vědomě. Pomáhám klientům mít ve financích jasno — a tam, kde už jasno mají, posouvat je dál. Společně pojmenováváme Vaše cíle a nastavujeme spolupráci s penězi tak, aby podporovaly život, který chcete žít. Pracuji srozumitelně, bez zbytečné omáčky a s důrazem na dlouhodobou funkčnost řešení. Na základě toho spolu tvoříme finanční plány, nastavujeme rozpočty, optimalizujeme náklady, budujeme rezervy, investiční strategii i pasivní příjem a hledáme cesty, jak chytře financovat osobní i profesní cíle.
+                </p>
+
+                <p class="text-xs opacity-90 mb-4 font-mono shrink-0">IČO: 87916371</p>
+                <div class="flex flex-col gap-2 w-full shrink-0 mb-4">
+                  <a href="tel:+420604240943" class="bg-white/10 hover:bg-white/20 py-2 px-4 rounded-lg transition text-sm font-semibold">+420 604 240 943</a>
+                  <a href="mailto:jitka.vojkovska@ovbmail.cz" class="bg-white/10 hover:bg-white/20 py-2 px-4 rounded-lg transition text-sm font-semibold">jitka.vojkovska@ovbmail.cz</a>
+                </div>
+            </div>
+        </div>
+
+        <div class='team-card relative group bg-gray-50 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 text-center overflow-hidden h-96 cursor-pointer w-full sm:w-[45%] lg:w-[30%] transform hover:-translate-y-2'>
+            <div class="initial-content absolute inset-0 flex flex-col items-center justify-center p-8 bg-gray-50">
+                 <img src="lydie.jpeg" alt="Lýdie Malotová" class="w-24 h-24 rounded-full mx-auto mb-6 object-cover shadow-md border-2 border-white/50" />
+                 <h3 class='text-xl font-bold text-gray-900'>Ing. Lýdie Malotová</h3>
+                 <p class='text-brand font-medium mt-1'>Finanční poradce</p>
+                 <p class="text-xs text-gray-400 mt-6 font-medium tracking-wider uppercase">Klikni pro info o mně</p>
+            </div>
+            <div class="overlay-content absolute inset-0 bg-brand-deep p-6 flex flex-col items-center justify-start pt-10 text-white overflow-y-auto">
+                <h3 class='text-xl font-serif font-bold mb-1 shrink-0'>Lýdie Malotová</h3>
+                <div class="w-10 h-1 bg-white/50 mb-4 rounded-full shrink-0"></div>
+
+                <p class="text-sm font-medium leading-relaxed mb-4 text-white/95 drop-shadow-sm">
+                  Finanční poradenství pro mě není o číslech, ale o lidech – o jejich příbězích, potřebách a snech. Pomáhám klientům zorientovat se ve financích a nastavit je přehledně tak, aby jim dlouhodobě sloužily.
+Pracuji nezávisle a s důrazem na férovost, jednoduchost a lidský přístup. Zakládám si na otevřené komunikaci a srozumitelném vysvětlování, dávám prostor otázkám a rozhodnutí vždy zůstává na klientovi.
+Nevěřím na rychlá a univerzální řešení. Každé finanční nastavení vzniká postupně a individuálně – podle toho, v jaké životní fázi se klient nachází a kam chce směřovat.
+Spolupráci beru jako dlouhodobé partnerství. Mým cílem je, aby se klienti ve svých financích cítili jistě a klidně, měli v nich přehled a mohli se o ně opřít i ve chvílích, kdy se jejich život mění.
+                </p>
+
+                <p class="text-xs opacity-90 mb-4 font-mono shrink-0">IČO: 19571364</p>
+                <div class="flex flex-col gap-2 w-full shrink-0 mb-4">
+                  <a href="tel:+420605842422" class="bg-white/10 hover:bg-white/20 py-2 px-4 rounded-lg transition text-sm font-semibold">+420 605 842 422</a>
+                  <a href="mailto:lydie.malotova@ovbmail.cz" class="bg-white/10 hover:bg-white/20 py-2 px-4 rounded-lg transition text-sm font-semibold">lydie.malotova@ovbmail.cz</a>
+                </div>
+            </div>
+        </div>
+          
+        <div class='team-card relative group bg-gray-50 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 text-center overflow-hidden h-96 cursor-pointer w-full sm:w-[45%] lg:w-[30%] transform hover:-translate-y-2'>
+            <div class="initial-content absolute inset-0 flex flex-col items-center justify-center p-8 bg-gray-50">
+                 <img src="monika.jpeg" alt="Mgr. Monika Zuzaníková" class="w-24 h-24 rounded-full mx-auto mb-6 object-cover shadow-md border-2 border-white/50" />
+                 <h3 class='text-xl font-bold text-gray-900'>Mgr. Monika Zuzaníková</h3>
+                 <p class='text-brand font-medium mt-1'>Finanční poradce</p>
+                 <p class="text-xs text-gray-400 mt-6 font-medium tracking-wider uppercase">Klikni pro info o mně</p>
+            </div>
+            <div class="overlay-content absolute inset-0 bg-brand-deep p-6 flex flex-col items-center justify-start pt-10 text-white overflow-y-auto">
+                <h3 class='text-xl font-serif font-bold mb-1 shrink-0'>Mgr. Monika Zuzaníková</h3>
+                <div class="w-10 h-1 bg-white/50 mb-4 rounded-full shrink-0"></div>
+                
+                <p class="text-sm font-medium leading-relaxed mb-4 text-white/95 drop-shadow-sm">
+                  Žijeme v době, kdy není možné, aby jednotlivec rozuměl všemu. Je běžné mít odborníky od lékařů po řemeslníky. Na finance ale snadno zapomínáme.
+Jako finanční poradce spolupracuji s klienty napříč celou Českou republikou, což mi přináší vhled do nejrůznějších životních situací. Spolupracuji s velmi mladými lidmi, kde jsou naše schůzky zejména edukativní a plánovací, stejně tak s rodinami a jejich rozpočty a zájmy, které jsou jiné než u klientů, kteří se rozhodují, zda už chtějí odejít do penze.
+Mou prioritou je otevřený vztah s klienty a přímé jednání. To možná nemusí být pro každého, ale sama jsem na služby náročná, a proto pro své klienty hledám vždy to nejlepší možné řešení. A to nelze bez vzájemné upřímnosti.
+                <br><br>
+                Reference: <a href="https://www.dobryporadce.cz/poradci/monika-zuzanikova" target="_blank" class="underline hover:text-white transition cursor-pointer">Klikněte zde.</a>
+                </p>
+
+                <p class="text-xs opacity-90 mb-4 font-mono shrink-0">IČO: 17555469</p>
+                <div class="flex flex-col gap-2 w-full shrink-0 mb-4">
+                  <a href="tel:+420725031618" class="bg-white/10 hover:bg-white/20 py-2 px-4 rounded-lg transition flex items-center justify-center gap-2 text-sm font-semibold">+420 725 031 618</a>
+                  <a href="mailto:monika.zuzanikova@ovbmail.cz" class="bg-white/10 hover:bg-white/20 py-2 px-4 rounded-lg transition flex items-center justify-center gap-2 text-sm font-semibold">monika.zuzanikova@ovbmail.cz</a>
+                </div>
+            </div>
+        </div>
+
+        <div class='team-card relative group bg-gray-50 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 text-center overflow-hidden h-96 cursor-pointer w-full sm:w-[45%] lg:w-[30%] transform hover:-translate-y-2'>
+            <div class="initial-content absolute inset-0 flex flex-col items-center justify-center p-8 bg-gray-50">
+                 <img src="vojkovsky.jpeg" alt="Ing. Jiří Vojkovský" class="w-24 h-24 rounded-full mx-auto mb-6 object-cover shadow-md border-2 border-white/50" />
+              
+                 <h3 class='text-xl font-bold text-gray-900'>Ing. Jiří Vojkovský</h3>
+                 <p class='text-brand font-medium mt-1'>Finanční poradce</p>
+                 <p class="text-xs text-gray-400 mt-6 font-medium tracking-wider uppercase">Klikni pro info o mně</p>
+            </div>
+            <div class="overlay-content absolute inset-0 bg-brand-deep p-6 flex flex-col items-center justify-start pt-10 text-white overflow-y-auto">
+                <h3 class='text-xl font-serif font-bold mb-1 shrink-0'>Ing. Jiří Vojkovský</h3>
+                <div class="w-10 h-1 bg-white/50 mb-4 rounded-full shrink-0"></div>
+                
+                <p class="text-sm font-medium leading-relaxed mb-4 text-white/95 drop-shadow-sm">
+                 Po mnohaleté klientské zkušenosti, která nám umožnila zrekonstruovat dům a založit rodinu, jsme s manželkou v roce 2021 založili novou kancelář ve Frýdku Místku. Dáváme tak možnost dalším lidem mít finance a své plány pod kontrolou. Protože vím, že dobrý poradce s vámi nemluví o penězích, ale o životě, který za nimi stojí. 
+V současné době se přednostně věnuji back office. 
+                </p>
+
+                <p class="text-xs opacity-90 mb-4 font-mono shrink-0">IČO: 10996621</p>
+                <div class="flex flex-col gap-2 w-full shrink-0 mb-4">
+                  <a href="mailto:jiri.vojkovsky@ovbmail.cz" class="bg-white/10 hover:bg-white/20 py-2 px-4 rounded-lg transition text-sm font-semibold">jiri.vojkovsky@ovbmail.cz</a>
+                </div>
+            </div>
+        </div>
+
+        <div class='team-card relative group bg-gray-50 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 text-center overflow-hidden h-96 cursor-pointer w-full sm:w-[45%] lg:w-[30%] transform hover:-translate-y-2'>
+            <div class="initial-content absolute inset-0 flex flex-col items-center justify-center p-8 bg-gray-50">
+                 <img src="seidlova.jpeg" alt="Martina Seidlová" class="w-24 h-24 rounded-full mx-auto mb-6 object-cover shadow-md border-2 border-white/50" />
+              
+                 <h3 class='text-xl font-bold text-gray-900'>Martina Seidlová</h3>
+                 <p class='text-brand font-medium mt-1'>Finanční poradce</p>
+                 <p class="text-xs text-gray-400 mt-6 font-medium tracking-wider uppercase">Klikni pro info o mně</p>
+            </div>
+            <div class="overlay-content absolute inset-0 bg-brand-deep p-6 flex flex-col items-center justify-start pt-10 text-white overflow-y-auto">
+                <h3 class='text-xl font-serif font-bold mb-1 shrink-0'>Martina Seidlová</h3>
+                <div class="w-10 h-1 bg-white/50 mb-4 rounded-full shrink-0"></div>
+                
+                <p class="text-sm font-medium leading-relaxed mb-4 text-white/95 drop-shadow-sm">
+                 Studium adiktologie a dlouhodobá práce s lidmi, kteří řeší závislosti a náročné životní situace, mě naučila dívat se na finance v širším kontextu – jako na oblast, která může být zdrojem stability, ale i stresu. 
+Ve finančním poradenství kladu důraz na prevenci, srozumitelnost a dlouhodobou udržitelnost. Stejně jako ve sportu věřím, že výsledky nepřichází zkratkami, ale systematickou a poctivou prací. Volný čas věnuji triatlonu, který mi připomíná význam rovnováhy, disciplíny a respektu k vlastním hranicím.
+Motto: Rovnováha v životě začíná u malých, ale vědomých rozhodnutí.
+                </p>
+
+                <p class="text-xs opacity-90 mb-4 font-mono shrink-0">IČO: 23756977</p>
+                <div class="flex flex-col gap-2 w-full shrink-0 mb-4">
+                  <a href="tel:+420608498451" class="bg-white/10 hover:bg-white/20 py-2 px-4 rounded-lg transition text-sm font-semibold">+420 608 498 451</a>
+                  <a href="mailto:martina.seidlova@ovbmail.cz" class="bg-white/10 hover:bg-white/20 py-2 px-4 rounded-lg transition text-sm font-semibold">martina.seidlova@ovbmail.cz</a>
+                </div>
+            </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+ <section id="kontakt" class="py-20 px-6 bg-gray-50 relative">
+    <div class="max-w-4xl mx-auto text-center">
+      <h2 class="text-3xl md:text-5xl font-serif font-bold mb-4 text-gray-900">Kontaktujte nás</h2>
+      <p class="text-gray-600 mb-12">Rádi se s vámi setkáme osobně nebo online a probereme vaše finanční cíle.</p>
+      <div class="flex flex-col md:flex-row justify-center gap-6">
+        
+        <div class="flex flex-col items-center justify-center p-8 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-pink-500/50 transition-all group w-full md:w-1/3 cursor-default">
+            <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center shadow-sm mb-4 group-hover:scale-110 transition">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="ig-grad" x1="2" y1="21" x2="22" y2="3" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#f09433" />
+                            <stop offset="0.25" stop-color="#e6683c" />
+                            <stop offset="0.5" stop-color="#dc2743" />
+                            <stop offset="0.75" stop-color="#cc2366" />
+                            <stop offset="1" stop-color="#bc1888" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M7 2C4.23858 2 2 4.23858 2 7V17C2 19.7614 4.23858 22 7 22H17C19.7614 22 22 19.7614 22 17V7C22 4.23858 19.7614 2 17 2H7Z" stroke="url(#ig-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 16C14.2091 16 16 14.2091 16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16Z" stroke="url(#ig-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="17.5" cy="6.5" r="1.5" fill="url(#ig-grad)"/>
+                </svg>
+            </div>
+            <span class="text-gray-900 font-semibold mb-1">Instagram</span>
+            <span class="text-pink-600 text-sm font-bold">Již brzy</span>
+        </div>
+        
+        <a href="https://www.google.com/search?sa=X&sca_esv=9015ac2879de739b&rlz=1C1OPNX_enCZ1139CZ1140&biw=1536&bih=695&sxsrf=AE3TifPxvvWIcMTQ7L1PT4m8VbZ3EevH0w:1766081538603&kgmid=/g/11yky84hqs&q=OVB+Allfinanz,+a.+s.+Ing.+Jitka+Vojkovsk%C3%A1,+Ing.+Ji%C5%99%C3%AD+Vojkovsk%C3%BD,+Ing.+L%C3%BDdie+Malotov%C3%A1,+Mgr.+Monika+Zuzan%C3%ADkov%C3%A1&shndl=30&shem=damc,lcuae,ptotplc,uaasie,shrtsdl&source=sh/x/loc/uni/m1/1&kgs=1219ff2547af244a&utm_source=damc,lcuae,ptotplc,uaasie,shrtsdl,sh/x/loc/uni/m1/1" target="_blank" class="flex flex-col items-center justify-center p-8 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-blue-500/50 transition-all group w-full md:w-1/3">
+            <div class="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center shadow-sm mb-4 group-hover:scale-110 transition">
+                <svg class="w-8 h-8" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#4285F4" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#34A853" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                    <path fill="#EA4335" d="M24 48c6.48 0 11.95-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+            </div>
+            <span class="text-gray-900 font-semibold mb-1">Najdete nás na</span>
+            <span class="text-blue-600 text-sm font-bold">Google</span>
+        </a>
+      </div>
+    </div>
+ </section>
+
+ <footer class="w-full py-12 bg-gray-900 text-gray-400 text-sm">
+  <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-8 items-center border-b border-gray-800 pb-8 mb-8">
+      <div class="text-center md:text-left">
+          <h3 class="text-white text-lg font-serif font-bold mb-2">Fajne finance</h3>
+          <p>Finanční poradenství s lidským přístupem.</p>
+      </div>
+      <div class="flex justify-center md:justify-end gap-6">
+          <span class="text-gray-500">© <span id="year"></span> Všechna práva vyhrazena</span>
+      </div>
+  </div>
+  <div class="max-w-4xl mx-auto px-6 text-center leading-relaxed">
+    <div class="mb-6 flex flex-col md:flex-row justify-center gap-4 md:gap-8 text-xs">
+        <div class="flex items-center gap-1">
+            <strong>Místo podnikání:</strong> 
+            <a href="https://www.google.com/search?sa=X&sca_esv=9015ac2879de739b&rlz=1C1OPNX_enCZ1139CZ1140&biw=1536&bih=695&sxsrf=AE3TifPxvvWIcMTQ7L1PT4m8VbZ3EevH0w:1766081538603&kgmid=/g/11yky84hqs&q=OVB+Allfinanz,+a.+s.+Ing.+Jitka+Vojkovsk%C3%A1,+Ing.+Ji%C5%99%C3%AD+Vojkovsk%C3%BD,+Ing.+L%C3%BDdie+Malotov%C3%A1,+Mgr.+Monika+Zuzan%C3%ADkov%C3%A1&shndl=30&shem=damc,lcuae,ptotplc,uaasie,shrtsdl&source=sh/x/loc/uni/m1/1&kgs=1219ff2547af244a&utm_source=damc,lcuae,ptotplc,uaasie,shrtsdl,sh/x/loc/uni/m1/1" target="_blank" class="underline hover:text-white transition cursor-pointer">
+                [Klikněte zde]
+            </a>
+        </div>
+        <a class="underline hover:text-white transition" href="https://www.rzp.cz">Záznam v živnostenském rejstříku</a>
+    </div>
+    <p class="text-xs text-gray-600 max-w-2xl mx-auto mb-6">Při své činnosti spolupracuji se společností OVB Allfinanz, a.s., se sídlem Praha 4 – Chodov, V Parku 2343/24, PSČ 148 00, IČO: 48040410, DIČ: CZ48040410.</p>
+    <div class="flex flex-wrap justify-center items-center gap-3 text-xs text-gray-500">
+      <a href="https://www.ovb.cz/servis/komunikace-reklamace.html" class="hover:text-white transition">Reklamační řád</a>
+      <span class="hidden md:inline">·</span>
+      <a href="https://www.ovb.cz/servis/ochrana-osobnich-udaju.html" class="hover:text-white transition">Ochrana osobních údajů (GDPR)</a>
+      <span class="hidden md:inline">·</span>
+      <a href="https://www.ovb.cz/servis/pobidky.html" class="hover:text-white transition">Informace o pobídkách</a>
+      <span class="hidden md:inline">·</span>
+      <a href="https://www.ovb.cz/fileadmin/assets/Dokumente/ovb_czech/Informacni_memorandum_OVB_Allfinanz_a.s_022024.pdf" class="hover:text-white transition">Informační memorandum OVB</a>
+    </div>
+  </div>
+ </footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  const cards = document.querySelectorAll('.team-card');
+  cards.forEach(card => {
+    card.addEventListener('click', (e) => {
+      // Prevence, aby se neprokliklo na odkaz, pokud uživatel kliká na mobilu, aby jen viděl "hover"
+      // Zde to necháváme být, ale řešíme toggle třídy
+      const isActive = card.classList.contains('is-active');
+      
+      // Reset ostatních
+      cards.forEach(c => c.classList.remove('is-active'));
+      
+      if (!isActive) {
+        card.classList.add('is-active');
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
